@@ -5,7 +5,11 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Skill format: Claude Skills](https://img.shields.io/badge/format-Claude%20Skills-2563eb.svg)](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview)
-[![Status: 教学示例可跑通](https://img.shields.io/badge/status-runnable-success.svg)](submissions/jie-feng/run-report.html)
+[![Status: 教学示例可跑通](https://img.shields.io/badge/status-runnable-success.svg)](https://files.lingti.com/%E8%AF%8A%E6%96%AD%E7%AD%94%E6%A1%88-Jie-Feng.html)
+
+> **在线预览**（不用 clone，直接打开看）：
+> - 📘 **Skill 原文** — <https://files.lingti.com/multi-source-diagnosis-Jie-Feng.html>
+> - 📊 **实跑诊断答案（含 5 张 Chart.js 图表）** — <https://files.lingti.com/诊断答案-Jie-Feng.html>
 
 ---
 
@@ -26,7 +30,7 @@
 
 ```bash
 # 1. clone 本项目
-git clone https://github.com/<your-org>/skill-writing.git
+git clone https://github.com/hophacker/skill-writing.git
 cd skill-writing
 
 # 2. 安装示范 Skill 到你的 Claude Code（全局）
@@ -38,7 +42,12 @@ cd data
 claude "use the multi-source-diagnosis skill，请基于 2025-09 的数据做一次描述-诊断"
 ```
 
-如果想要看"跑出来应该长什么样"，直接打开 [submissions/jie-feng/run-report.html](submissions/jie-feng/run-report.html)（含 5 张 Chart.js 图表）。
+如果想要看"跑出来应该长什么样"，**不用 clone 也能看**：
+
+- Skill 原文（HTML 版）：<https://files.lingti.com/multi-source-diagnosis-Jie-Feng.html>
+- 实跑诊断答案（含 5 张 Chart.js 图表）：<https://files.lingti.com/诊断答案-Jie-Feng.html>
+
+> GitHub 上直接点 `.html` 文件只会显示源码、不会渲染——所以图表用上面这两个 lingti 静态托管链接看效果。
 
 ---
 
@@ -91,7 +100,7 @@ skill-writing/
 |---|---|---|---|
 | **① 看原始幻灯片** | 30 min | `decks/编写Skill的方法与技巧.pptx`（Day1） | 概念框架：Skill 是什么、放哪、怎么跑 |
 | **② 读文字版方法论** | 30 min | [`docs/methodology.md`](docs/methodology.md) | 提炼成可查阅的清单：6 个红线、5 步流程、3 个强制输出 |
-| **③ 看一个完整范例** | 20 min | [`submissions/jie-feng/SKILL.md`](submissions/jie-feng/SKILL.md) + [`run-report.html`](submissions/jie-feng/run-report.html) | 看真东西怎么写出来、跑出来 |
+| **③ 看一个完整范例** | 20 min | [`submissions/jie-feng/SKILL.md`](submissions/jie-feng/SKILL.md) + [实跑答案在线版](https://files.lingti.com/诊断答案-Jie-Feng.html) | 看真东西怎么写出来、跑出来（图表只在在线版可见） |
 | **④ 抄模板写一份** | 60 min | [`docs/skill-template.md`](docs/skill-template.md) + [`data/`](data/) | 自己写一份 Skill，让它在 5 张数据表上跑出结果 |
 | **⑤ 自评 + 提 PR** | 30 min | [`docs/rubric.md`](docs/rubric.md) + [`CONTRIBUTING.md`](CONTRIBUTING.md) | 6 项验收清单全 ✓，提交进 `submissions/<你的名字>/` |
 
@@ -132,7 +141,7 @@ skill-writing/
   - 不替部门拍板
 - **自检 6 项**：数据源 / 时序 / 结构 / 多假设 / 红线 / 复核点——任一未过回到对应步骤重写。
 
-[`submissions/jie-feng/run-report.html`](submissions/jie-feng/run-report.html) 是 Skill 在 2025-09 数据上的实跑产物，包括：
+实跑产物（[在线版含图表](https://files.lingti.com/诊断答案-Jie-Feng.html) · [仓库内源码](submissions/jie-feng/run-report.html)）是 Skill 在 2025-09 数据上的实跑产物，包括：
 
 - 4 张事实卡片（城管局超时、街道办超时+低满意度、东文昌-01 重复投诉聚集、capacity_pressure_level 全"低"口径异常）；
 - 8 个竞争假设，每个带证据 + 反证 + 置信度 + 必须人工拍板的具体问题；
