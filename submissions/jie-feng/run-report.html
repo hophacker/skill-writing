@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多源描述-诊断 Skill · 2025-09 实跑诊断答案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --fg: #0f172a;
+  --fg-muted: #475569;
+  --bg: #ffffff;
+  --bg-soft: #f8fafc;
+  --bg-tint: #f1f5f9;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --warn: #d97706;
+  --ok: #059669;
+  --code-bg: #0f172a;
+  --code-fg: #e2e8f0;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px; line-height: 1.75;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+.shell { max-width: 920px; margin: 0 auto; padding: 56px 32px 96px; }
+.eyebrow {
+  display: inline-block; font-size: 12px; letter-spacing: 0.18em;
+  color: var(--accent); background: var(--accent-soft);
+  padding: 6px 12px; border-radius: 999px; font-weight: 500;
+  text-transform: uppercase; margin-bottom: 20px;
+}
+h1 { font-size: 38px; font-weight: 900; letter-spacing: -0.01em; margin: 0 0 12px; line-height: 1.2; }
+h2 {
+  font-size: 24px; font-weight: 700; margin: 56px 0 16px;
+  padding-top: 24px; border-top: 1px solid var(--border);
+}
+h3 { font-size: 19px; font-weight: 700; margin: 36px 0 12px; }
+h4 { font-size: 16px; font-weight: 700; margin: 24px 0 8px; }
+p { margin: 12px 0; }
+ul, ol { padding-left: 1.5em; margin: 10px 0; }
+li { margin: 6px 0; }
+strong { font-weight: 700; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.92em; background: var(--bg-soft); padding: 2px 6px;
+  border-radius: 4px; color: #be185d; border: 1px solid var(--border);
+}
+pre {
+  background: var(--code-bg); color: var(--code-fg);
+  padding: 18px 20px; border-radius: 10px; overflow-x: auto;
+  font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13.5px; line-height: 1.65; margin: 16px 0;
+  border: 1px solid #1e293b; white-space: pre;
+}
+pre code { background: transparent; color: inherit; padding: 0; border: 0; font-size: inherit; }
+blockquote {
+  border-left: 3px solid var(--accent); background: var(--accent-soft);
+  margin: 16px 0; padding: 12px 18px; color: var(--fg-muted);
+  border-radius: 0 8px 8px 0; font-size: 14.5px;
+}
+blockquote p { margin: 4px 0; color: var(--fg-muted); }
+table {
+  border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 14.5px;
+  border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+}
+thead { background: var(--bg-soft); }
+th, td {
+  text-align: left; padding: 10px 14px;
+  border-bottom: 1px solid var(--border); vertical-align: top;
+}
+th { font-weight: 700; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: var(--bg-soft); }
+.chart-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px 16px;
+  margin: 18px 0 24px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.chart-card .chart-title {
+  font-size: 14px; font-weight: 700; color: var(--fg);
+  margin: 0 0 4px;
+}
+.chart-card .chart-sub {
+  font-size: 12.5px; color: var(--fg-muted); margin: 0 0 14px;
+}
+.chart-wrap { position: relative; height: 320px; }
+.chart-wrap.tall { height: 380px; }
+.kpi-row {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  margin: 18px 0 28px;
+}
+.kpi {
+  background: var(--bg-soft); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 16px;
+}
+.kpi-label { font-size: 12px; color: var(--fg-muted); letter-spacing: 0.04em; }
+.kpi-value { font-size: 24px; font-weight: 800; margin-top: 4px; color: var(--fg); }
+.kpi-meta { font-size: 12px; color: var(--fg-muted); margin-top: 2px; }
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em;
+  margin-right: 6px;
+}
+.badge.conf-h { background: #dcfce7; color: #166534; }
+.badge.conf-m { background: #fef3c7; color: #92400e; }
+.badge.conf-l { background: #fee2e2; color: #991b1b; }
+.callout {
+  background: var(--danger-soft); border: 1px solid #fecaca;
+  border-left: 4px solid var(--danger);
+  padding: 14px 18px; border-radius: 8px; margin: 18px 0;
+  font-size: 14.5px;
+}
+.callout.ok { background: #ecfdf5; border-color: #a7f3d0; border-left-color: var(--ok); }
+.callout.warn { background: #fffbeb; border-color: #fde68a; border-left-color: var(--warn); }
+.callout strong { color: var(--fg); }
+hr { border: 0; border-top: 1px solid var(--border); margin: 40px 0; }
+footer {
+  margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--border);
+  font-size: 13px; color: var(--fg-muted);
+}
+@media (max-width: 720px) {
+  .shell { padding: 32px 18px 64px; }
+  h1 { font-size: 28px; }
+  h2 { font-size: 20px; }
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .chart-wrap { height: 260px; }
+}
+</style>
+</head>
+<body>
+<main class="shell">
+
+<div class="eyebrow">Skill · 实跑诊断答案</div>
+<h1>多源描述-诊断 Skill · 2025-09 实跑诊断答案</h1>
+
+<blockquote>
+<p>由 <code>multi-source-diagnosis</code> Skill 在 <code>01_热线工单表 / 02_网格巡查与现场核验表 / 03_资源排班与部门容量表</code> 上跑出，时间窗 2025-09-01 ~ 2025-09-30，全市 108 单。<code>04_天气节假日与活动表</code> 仅作协变量，<code>05_处置规则与政策口径.md</code> 仅作机理参考，未读取任何 <code>07_*.csv</code>。</p>
+</blockquote>
+
+<div class="kpi-row">
+  <div class="kpi"><div class="kpi-label">2025-09 工单总数</div><div class="kpi-value">108</div><div class="kpi-meta">全市</div></div>
+  <div class="kpi"><div class="kpi-label">基线超时率</div><div class="kpi-value">33.3%</div><div class="kpi-meta">城管 1.85× / 街道办 1.50×</div></div>
+  <div class="kpi"><div class="kpi-label">基线重复投诉率</div><div class="kpi-value">18.5%</div><div class="kpi-meta">东文昌-01 = 50%（2.70×）</div></div>
+  <div class="kpi"><div class="kpi-label">满意度均值</div><div class="kpi-value">4.28</div><div class="kpi-meta">街道办 = 3.95</div></div>
+</div>
+
+<hr>
+
+<h2>Step 1 — 字段口径与跨表对齐（field grounding）</h2>
+
+<p><strong>字段口径</strong></p>
+<ul>
+  <li><code>is_overdue ∈ {是, 否}</code>：源数据已预先标定，不再重算。</li>
+  <li><code>urgency_level ∈ {高, 中, 低}</code>、<code>is_repeat_complaint ∈ {是, 否}</code>、<code>satisfaction_score ∈ [1,5]</code>。</li>
+  <li><code>onsite_risk_level ∈ {高, 中, 低}</code>（网格员现场定性）。</li>
+  <li><code>capacity_pressure_level ∈ {高, 中, 低}</code>，<code>reserve_slots = capacity − work_order_count</code>。</li>
+  <li><code>04_天气节假日与活动表</code> 仅作协变量，不作主因。</li>
+</ul>
+
+<p><strong>跨表键</strong></p>
+<table>
+<thead><tr><th>连接</th><th>键</th></tr></thead>
+<tbody>
+<tr><td>01 ↔ 03</td><td><code>call_date + district + responsible_department</code></td></tr>
+<tr><td>01 ↔ 02</td><td><code>call_date + grid_id</code></td></tr>
+<tr><td>01/02/03 ↔ 04</td><td><code>date</code>（全市层面）</td></tr>
+</tbody>
+</table>
+
+<p><strong>时间窗</strong>：<code>2025-09-01 ~ 2025-09-30</code>；<strong>基线</strong>：本月全市均值（无可比历史月）。</p>
+
+<p><code>Step 1 [done] — 字段口径与跨表键已声明，时间窗锁定为 2025-09 整月</code></p>
+
+<hr>
+
+<h2>Step 2 — 描述画像（descriptive profiling）</h2>
+
+<div class="chart-card">
+  <p class="chart-title">部门超时率 vs 全市基线（≥10 单）</p>
+  <p class="chart-sub">基线 33.3%（红线）；城管局 1.85×、街道办 1.50× 双双偏离</p>
+  <div class="chart-wrap"><canvas id="chartDept"></canvas></div>
+</div>
+
+<div class="chart-card">
+  <p class="chart-title">类目维度：超时率 vs 重复投诉率</p>
+  <p class="chart-sub">物业维修和公共安全的重复率最高，环境卫生的超时率最高（但 n=9）</p>
+  <div class="chart-wrap tall"><canvas id="chartCat"></canvas></div>
+</div>
+
+<div class="chart-card">
+  <p class="chart-title">同类目跨部门平均处置时长（小时）</p>
+  <p class="chart-sub">城管局在道路交通/环境卫生/噪声扰民三类目上一致慢于"应牵头"部门</p>
+  <div class="chart-wrap tall"><canvas id="chartCross"></canvas></div>
+</div>
+
+<div class="chart-card">
+  <p class="chart-title">网格层面 · 重复投诉率 Top 10</p>
+  <p class="chart-sub">东文昌-01 异常突出：4/8 = 50%（全市基线 18.5% 的 2.70 倍）</p>
+  <div class="chart-wrap tall"><canvas id="chartGrid"></canvas></div>
+</div>
+
+<div class="chart-card">
+  <p class="chart-title">排班表 capacity_pressure_level 取值分布</p>
+  <p class="chart-sub">102 行记录全部落在"低"——与 33.3% 全市超时率逻辑矛盾，疑似字段口径问题</p>
+  <div class="chart-wrap"><canvas id="chartCap"></canvas></div>
+</div>
+
+<p><code>Step 2 [done] — 完成"是什么"层面的部门 / 类目 / 网格 / 容量四视角画像</code></p>
+
+<hr>
+
+<h2>Step 3 — 异常提取（4 张事实卡片）</h2>
+
+<pre><code>Fact_ID:               FACT-001
+Description:           城管局 9 月超时率 61.5%，约为全市基线 1.85 倍。
+Sources:               01_热线工单表
+Fields:                responsible_department, is_overdue
+Method:                分组计数；超时率 = 部门内 is_overdue=是 / 部门内工单数
+Time_Window:           2025-09-01 ~ 2025-09-30
+Baseline:              全市超时率 33.3%
+Confidence:            高（n=13 偏小，但偏离倍数显著）
+Proceed_to_Diagnosis:  Yes</code></pre>
+
+<pre><code>Fact_ID:               FACT-002
+Description:           街道办 9 月超时率 50.0%、满意度均值 3.95，单量 22 显著高于多数部门。
+Sources:               01_热线工单表
+Fields:                responsible_department, is_overdue, satisfaction_score
+Method:                分组计数 + 均值；基线 = 全市 9 月 33.3% / 4.28
+Time_Window:           2025-09-01 ~ 2025-09-30
+Baseline:              全市超时率 33.3%、满意度 4.28
+Confidence:            高（n=22 样本充分）
+Proceed_to_Diagnosis:  Yes</code></pre>
+
+<pre><code>Fact_ID:               FACT-003
+Description:           东城区文昌街道 grid 东文昌-01：8 单中 4 单为重复投诉（50.0%），
+                       远超全市 18.5% 基线。
+Sources:               01_热线工单表
+Fields:                district, street, grid_id, is_repeat_complaint, issue_category
+Method:                按 grid_id 分组；重复率 = is_repeat_complaint=是 / 该 grid 工单数
+Time_Window:           2025-09-01 ~ 2025-09-30
+Baseline:              全市重复投诉率 18.5%（偏离 2.70×）
+Confidence:            高（n=8 小样本，但偏离倍数极强且巡查证据复核）
+Proceed_to_Diagnosis:  Yes</code></pre>
+
+<pre><code>Fact_ID:               FACT-004
+Description:           9 月排班表 102 行 capacity_pressure_level 全部为"低"，无任何"中/高"
+                       压力日。
+Sources:               03_资源排班与部门容量表
+Fields:                capacity_pressure_level
+Method:                取值分布计数
+Time_Window:           2025-09-01 ~ 2025-09-30
+Baseline:              N/A（字段口径自身问题）
+Confidence:            低（事实成立，但"是真低压力 vs 口径异常"无法仅靠本表判别）
+Proceed_to_Diagnosis:  Yes</code></pre>
+
+<p><code>Step 3 [done] — 抽出 4 张事实卡片（FACT-001 ~ FACT-004），均 Proceed_to_Diagnosis = Yes</code></p>
+
+<hr>
+
+<h2>Step 4 — 多假设诊断（8 个竞争假设）</h2>
+
+<h3>FACT-001 · 城管局超时</h3>
+
+<p><span class="badge conf-m">置信度 中</span></p>
+<pre><code>Hypothesis_ID:  H-001a · 牵头-协同划分错配
+Statement:      城管局承接了大量本应由专业部门牵头的工单（环境卫生→环卫中心、
+                道路交通→交警大队），导致一线处置链路被拉长。
+Supporting:     道路交通：城管 n=7 平均 54.3h vs 交警 n=9 平均 36.4h（慢 1.49×）；
+                环境卫生：城管 n=4 平均 45.0h vs 环卫中心 n=3 平均 20.0h（慢 2.25×）。
+Contradicting:  暂无；样本量较小（≤9）。
+Rule_Reference: 05 §一 环境卫生、道路交通的牵头部门定义。
+Human_Review:   城管 / 交警 / 环卫 / 街道办四方对 9 月道路交通+环境卫生工单
+                的派单规则做一次走查。</code></pre>
+
+<p><span class="badge conf-l">置信度 低</span></p>
+<pre><code>Hypothesis_ID:  H-001b · 城管局自身链条偏长（与派单无关）
+Statement:      即便是城管牵头的噪声扰民，平均处置时长仍高于协同部门。
+Supporting:     噪声扰民 城管 n=2 平均 47.5h vs 生态环境局 n=6 平均 33.0h
+                vs 公安派出所 n=3 平均 28.0h。
+Contradicting:  03 表显示城管 9 月 capacity_pressure_level 全为低；但该字段口径
+                本身存疑（见 FACT-004）。
+Human_Review:   提供 9 月任一城管超时工单的内部流转时间戳。</code></pre>
+
+<h3>FACT-002 · 街道办超时 + 低满意度</h3>
+
+<p><span class="badge conf-h">置信度 高</span></p>
+<pre><code>Hypothesis_ID:  H-002a · 物业维修错派至街道办
+Statement:      街道办无维修资源却承接物业维修类工单（楼道照明、电梯故障、
+                供暖渗漏），必须二次转派物业公司/住建局，流转节点过多。
+Supporting:     街道办 22 单的 grid_note：9 条为"处置链条较长，建议复核流转节点"；
+                低满意度（≤3）8 单中 6 单为物业维修类。
+Contradicting:  05 §一 把物业维修牵头明确为"住建局/物业公司"——街道办仅为协同。
+                这条文本规则反对当前现状，反而支持本假设。
+Rule_Reference: 05 §一 物业维修行
+Human_Review:   为什么物业维修类工单被派到街道办而非住建局/物业公司？
+                热线分派规则问题，还是 SLA 阶段责任未明？</code></pre>
+
+<p><span class="badge conf-l">置信度 低</span></p>
+<pre><code>Hypothesis_ID:  H-002b · 网格热点叠加效应
+Statement:      街道办低满意度部分由"网格热点叠加"贡献——同一 grid（如东文昌-01）
+                的重复投诉拉低了街道办的均分。
+Supporting:     东文昌-01 街道办 2 单中 1 单为重复投诉、满意度 2。
+Contradicting:  街道办低满意度 8 单分布在 6 个街道，未集中于单一 grid。
+Human_Review:   提供"剔除重复投诉子集后"的街道办超时率与满意度对照表。</code></pre>
+
+<h3>FACT-003 · 东文昌-01 重复投诉聚集</h3>
+
+<p><span class="badge conf-m">置信度 中</span></p>
+<pre><code>Hypothesis_ID:  H-003a · 单一根因长期未根治
+Statement:      楼道照明与商铺外摆夜间噪声为该 grid 反复发生的同类问题，
+                处置后未触达真实根因。
+Supporting:     09-10 / 09-15 / 09-20 三次物业维修工单均涉及"楼道照明/电梯"
+                重复投诉，部门在街道办/住建局间跳转；02 表 4 张高/中风险巡查
+                连续写"存在重复反映，建议回访核实根因"。
+Contradicting:  问题类目跨噪声/物业/民生三类，并非单一根因。
+Human_Review:   该 grid 物业公司管理责任人是否到位？三次照明工单是否最终都
+                派到同一施工队、修了同一处？</code></pre>
+
+<p><span class="badge conf-l">置信度 中-低</span></p>
+<pre><code>Hypothesis_ID:  H-003b · 复合薄弱网格
+Statement:      东文昌-01 是多类型问题同时高频的"复合薄弱点"，并非单一类目失效。
+Supporting:     8 单覆盖 4 类、跨 5 个部门；7 张巡查中 5 张高/中风险、6 张需跟进。
+Contradicting:  n=8 较小，"多类高频"也可能是统计巧合。
+Human_Review:   文昌街道办与网格中队联合走查：是物业管理盲区还是商业体集聚的
+                天然高密度？</code></pre>
+
+<h3>FACT-004 · capacity_pressure_level 全为"低"</h3>
+
+<p><span class="badge conf-m">置信度 中-高</span></p>
+<pre><code>Hypothesis_ID:  H-004a · 字段口径问题或为静态标签
+Statement:      该字段未按当日实际工单量与处置时长动态计算，可能是规划值或
+                被默认填"低"。
+Supporting:     work_order_count/department_capacity 最大值仅 0.29、P95=0.18；
+                与 33.3% 超时率逻辑矛盾。
+Contradicting:  若内部 SOP 明确说明是按规划值计，则不算异常。
+Human_Review:   capacity_pressure_level 的取值算法是什么？按当日还是按未结案累计？</code></pre>
+
+<p><span class="badge conf-m">置信度 中</span></p>
+<pre><code>Hypothesis_ID:  H-004b · 接案 vs 处置维度本就不同
+Statement:      排班表反映"接案"能力（确实低压），超时率反映"处置"耗时
+                （案件本身复杂度高拖长处置链），两者本不该单调相关。
+Supporting:     work_order_count 9 月几乎都为 1；街道办 grid_note 9 次
+                写"处置链条较长"。
+Contradicting:  无法仅用本表证伪 H-004a。
+Human_Review:   提供 9 月部门"未结案"和"跨日处置中"的工单存量统计。</code></pre>
+
+<p><code>Step 4 [done] — 每个 FACT 均带 ≥2 个竞争假设，均配齐证据/反证/置信度/Human_Review_Hook</code></p>
+
+<hr>
+
+<h2>Step 5 — 复核清单</h2>
+
+<h3>口径疑点</h3>
+<ul>
+  <li>[ ] <code>capacity_pressure_level</code> 取值算法待确认（影响 FACT-004 / H-001b）。</li>
+  <li>[ ] <code>is_overdue</code> 的"部门 SLA 阈值"是否各部门同口径（影响所有跨部门时长对比）。</li>
+  <li>[ ] <code>department_capacity</code> 是日承载量还是"在编 × 系数"。</li>
+</ul>
+
+<h3>数据不可判别的假设（必须人定）</h3>
+<ul>
+  <li>[ ] <strong>H-001a vs H-001b</strong>：城管超时是派单错配还是自身链条慢？由城管/交警/环卫/街道办四方走查。</li>
+  <li>[ ] <strong>H-002a vs H-002b</strong>：街道办低分是结构性二次转派还是热点 grid 拉低？数据组出"剔除重复投诉子集"对照。</li>
+  <li>[ ] <strong>H-003a vs H-003b</strong>：东文昌-01 是单根因还是复合薄弱点？文昌街道办+网格中队联合走查，1 周回话。</li>
+</ul>
+
+<h3>触发 05_处置规则 §三 的人工复核点</h3>
+<ul>
+  <li>[ ] 物业维修类目（FACT-002/003）：补充物业公司到位情况现场证据。</li>
+  <li>[ ] 公共安全类（09-08 北苑老旧围墙、重复反映、满意度 3）：建议当日复核。</li>
+  <li>[ ] 噪声扰民（东文昌-01 商铺外摆夜间）：城管 + 派出所协同 9 月仅 1 次记录，是否协同已触发？</li>
+</ul>
+
+<h3>协变量验证</h3>
+<ul>
+  <li>[x] 04 表 9 月 0 个高温日 / 0 个节假日 / 0 个高活动级别——本月异常基本<strong>不可</strong>归因于天气活动，结构性假设优先级 &gt; 天气活动假设。</li>
+</ul>
+
+<p><code>Step 5 [done] — 共 12 项复核点已明确归口部门/动作</code></p>
+
+<hr>
+
+<h2>§五自检清单</h2>
+
+<div class="callout ok">
+<p><strong>全部通过：</strong></p>
+<ul style="margin: 6px 0;">
+<li>[✓] <strong>数据源</strong>：交叉用了 01 / 02 / 03；04 仅作协变量。</li>
+<li>[✓] <strong>时序</strong>：时间窗 2025-09 + 全市本月基线（注明无历史可比）。</li>
+<li>[✓] <strong>结构</strong>：4 张事实卡片 + 8 个假设 + 12 项复核清单，全部结构化。</li>
+<li>[✓] <strong>多假设</strong>：每个 Proceed_to_Diagnosis=Yes 的 FACT 均带 ≥2 个竞争假设。</li>
+<li>[✓] <strong>红线</strong>：未读取 <code>07_*.csv</code>；未输出 P0/P1/P2；05 仅作 <code>Rule_Reference</code>。</li>
+<li>[✓] <strong>复核点</strong>：每个无法仅由数据判别的假设都挂了归口部门/动作。</li>
+</ul>
+</div>
+
+<hr>
+
+<h2>一句话给业务方</h2>
+
+<div class="callout warn">
+<p>9 月最值得人工拍板的两件事：① <strong>物业维修类工单为何派到街道办而非住建局/物业公司</strong>（H-002a 高置信，涉及 22 单流转效率）；② <strong>东文昌-01 这个 grid 连续 4 次现场建议"回访核实根因"却仍在复发</strong>（H-003a/b 待联合走查）。其余三个发现（城管局派单错配、capacity_pressure_level 口径、街道办热点扰动）需要先解决 SLA 与字段口径定义，才能进入下一轮诊断。</p>
+</div>
+
+<footer>
+  Generated by multi-source-diagnosis Skill · data window 2025-09-01 ~ 2025-09-30 · 编码 UTF-8
+</footer>
+
+</main>
+
+<script>
+const fontFamily = '"Noto Sans SC","PingFang SC","Microsoft YaHei",Arial,sans-serif';
+Chart.defaults.font.family = fontFamily;
+Chart.defaults.color = '#475569';
+Chart.defaults.borderColor = '#e2e8f0';
+
+const baselineOverdue = 0.333;
+
+// Chart 1: Department overtime rate
+new Chart(document.getElementById('chartDept'), {
+  type: 'bar',
+  data: {
+    labels: ['城管局', '街道办', '全市基线'],
+    datasets: [{
+      label: '超时率',
+      data: [0.615, 0.500, 0.333],
+      backgroundColor: ['#dc2626', '#d97706', '#94a3b8'],
+      borderRadius: 6,
+      categoryPercentage: 0.55
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => `${ctx.parsed.y * 100}%`
+        }
+      },
+      annotation: {}
+    },
+    scales: {
+      y: {
+        beginAtZero: true, max: 0.7,
+        ticks: { callback: v => (v*100).toFixed(0) + '%' },
+        grid: { color: '#f1f5f9' }
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// Chart 2: Category — overtime vs repeat
+new Chart(document.getElementById('chartCat'), {
+  type: 'bar',
+  data: {
+    labels: ['道路交通','物业维修','民生服务','公共卫生','噪声扰民','环境卫生','公共安全'],
+    datasets: [
+      {
+        label: '超时率',
+        data: [0.375, 0.364, 0.182, 0.167, 0.455, 0.556, 0.375],
+        backgroundColor: '#2563eb',
+        borderRadius: 4
+      },
+      {
+        label: '重复投诉率',
+        data: [0.083, 0.273, 0.182, 0.250, 0.182, 0.000, 0.375],
+        backgroundColor: '#f59e0b',
+        borderRadius: 4
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom' },
+      tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${(ctx.parsed.y*100).toFixed(1)}%` } }
+    },
+    scales: {
+      y: {
+        beginAtZero: true, max: 0.7,
+        ticks: { callback: v => (v*100).toFixed(0) + '%' },
+        grid: { color: '#f1f5f9' }
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// Chart 3: Cross-department processing time
+new Chart(document.getElementById('chartCross'), {
+  type: 'bar',
+  data: {
+    labels: ['道路交通', '环境卫生', '噪声扰民'],
+    datasets: [
+      { label: '城管局', data: [54.3, 45.0, 47.5], backgroundColor: '#dc2626', borderRadius: 4 },
+      { label: '交警大队', data: [36.4, null, null], backgroundColor: '#0ea5e9', borderRadius: 4 },
+      { label: '交通运输局', data: [35.5, null, null], backgroundColor: '#22d3ee', borderRadius: 4 },
+      { label: '环卫中心', data: [null, 20.0, null], backgroundColor: '#10b981', borderRadius: 4 },
+      { label: '街道办', data: [null, 41.5, null], backgroundColor: '#f59e0b', borderRadius: 4 },
+      { label: '生态环境局', data: [null, null, 33.0], backgroundColor: '#84cc16', borderRadius: 4 },
+      { label: '公安派出所', data: [null, null, 28.0], backgroundColor: '#6366f1', borderRadius: 4 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom' },
+      tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y}h` } }
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        title: { display: true, text: '平均处置时长（小时）' },
+        grid: { color: '#f1f5f9' }
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// Chart 4: Grid repeat rate top 10
+new Chart(document.getElementById('chartGrid'), {
+  type: 'bar',
+  data: {
+    labels: [
+      '东文昌-01 (8单)',
+      '北北苑-02 (5单)',
+      '东文昌-02 (7单)',
+      '南青云-01 (7单)',
+      '南青云-02 (11单)',
+      '南星河-01 (6单)',
+      '北康宁-02 (7单)',
+      '西湖滨-01 (9单)',
+      '北北苑-01 (9单)',
+      '北康宁-01 (9单)'
+    ],
+    datasets: [{
+      label: '重复投诉率',
+      data: [0.500, 0.400, 0.286, 0.286, 0.182, 0.167, 0.143, 0.111, 0.111, 0.111],
+      backgroundColor: (ctx) => ctx.parsed && ctx.parsed.x >= 0.4 ? '#dc2626' : (ctx.parsed && ctx.parsed.x >= 0.25 ? '#f59e0b' : '#94a3b8'),
+      borderRadius: 4
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => `${(ctx.parsed.x*100).toFixed(1)}%` } }
+    },
+    scales: {
+      x: {
+        beginAtZero: true, max: 0.6,
+        ticks: { callback: v => (v*100).toFixed(0) + '%' },
+        grid: { color: '#f1f5f9' },
+        title: { display: true, text: '重复投诉率（全市基线 18.5%）' }
+      },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// Chart 5: capacity_pressure_level distribution
+new Chart(document.getElementById('chartCap'), {
+  type: 'doughnut',
+  data: {
+    labels: ['低 (102 行)', '中 (0 行)', '高 (0 行)'],
+    datasets: [{
+      data: [102, 0, 0],
+      backgroundColor: ['#94a3b8', '#f59e0b', '#dc2626'],
+      borderWidth: 2,
+      borderColor: '#ffffff'
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'right' },
+      tooltip: { callbacks: { label: ctx => `${ctx.label}: ${ctx.parsed} 行` } }
+    }
+  }
+});
+</script>
+</body>
+</html>
